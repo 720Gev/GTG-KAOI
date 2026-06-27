@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KAOI❤️</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #86061e;
+            --secondary-color: #42020e;
+            --bg-color: #fff0f3;
+            --text-color: #590d22;
+            --accent-pink: #ffb3c1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            /* Vintage floral/heart patterned background overlay */
+            background-image: 
+                radial-gradient(rgba(233, 76, 131, 0.05) 15%, transparent 16%),
+                radial-gradient(rgba(233, 76, 131, 0.05) 15%, transparent 16%);
+            background-size: 60px 60px;
+            background-position: 0 0, 30px 30px;
+            color: var(--text-color);
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Ambient floating elements behind content */
+        .ambient-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .ambient-heart {
+            position: absolute;
+            font-size: 1.5rem;
+            opacity: 0.15;
+            animation: floatUp 8s infinite linear;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(105vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.2; }
+            90% { opacity: 0.2; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        .screen {
+            display: none;
+            width: 100%;
+            max-width: 500px;
+            padding: 30px;
+            text-align: center;
+            animation: fadeIn 0.8s ease-in-out forwards;
+            z-index: 1;
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 { font-size: 2.2rem; margin-bottom: 20px; color: var(--primary-color); text-shadow: 1px 1px 2px rgba(0,0,0,0.05); }
+        p { font-size: 1.1rem; line-height: 1.6; margin-bottom: 25px; }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            font-size: 1.1rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s, background-color 0.2s;
+            box-shadow: 0 4px 15px rgba(255, 77, 109, 0.3);
+        }
+
+        .btn:hover {
+            background-color: var(--secondary-color);
+            transform: scale(1.05);
+        }
+
+        /* SCREEN 1: Scratch Card */
+        #scratch-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 0 auto 20px;
+            user-select: none;
+        }
+        #scratch-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            cursor: pointer;
+            z-index: 2;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .scratch-reveal-text {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            border-radius: 15px;
+            z-index: 1;
+            font-size: 1.4rem;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        /* SCREEN 2: Timeline */
+        .timeline {
+            position: relative;
+            border-left: 3px solid var(--secondary-color);
+            padding: 0 20px;
+            text-align: left;
+            margin-bottom: 30px;
+        }
+        .timeline-item {
+            position: relative;
+            margin-bottom: 30px;
+        }
+        .timeline-item::before {
+            content: '❤️';
+            position: absolute;
+            left: -31px;
+            top: 0;
+            background: var(--bg-color);
+            padding: 2px;
+            font-size: 0.9rem;
+        }
+        .timeline-date { font-weight: bold; color: var(--primary-color); margin-bottom: 5px; }
+
+        /* SCREEN 3: Reasons Layered Envelope/Scrapbook Design */
+        .scrapbook-layer-container {
+            position: relative;
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 25px;
+        }
+
+        .scrapbook-layer-container::before {
+            content: '';
+            position: absolute;
+            top: 5px;
+            left: 20px;
+            right: 20px;
+            bottom: 25px;
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 20px;
+            transform: rotate(-3deg);
+            z-index: -1;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+        }
+
+        .scrapbook-layer-container::after {
+            content: '📷 ✨ 🧸 ☕';
+            position: absolute;
+            bottom: 0px;
+            right: 25px;
+            font-size: 1.2rem;
+            opacity: 0.7;
+            letter-spacing: 5px;
+            z-index: 2;
+        }
+
+        .letter-card {
+            background: #fffdf9; /* Warm paper color */
+            padding: 40px 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(66, 2, 14, 0.08);
+            width: 100%;
+            min-height: 220px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            border: 2px dashed #c39b9b;
+            transform: rotate(1deg);
+            transition: transform 0.3s ease;
+        }
+
+        #reason-text { 
+            font-size: 1.25rem; 
+            font-style: italic; 
+            font-weight: 500; 
+            color: #4a1c26;
+            line-height: 1.6;
+            transition: opacity 0.3s ease;
+        }
+        #reason-count { 
+            font-size: 0.85rem; 
+            color: #9c6670; 
+            margin-top: 20px; 
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: bold;
+        }
+
+        /* SCREEN 4: Final Confession & Tricky Buttons */
+        .btn-container {
+            position: relative;
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100px;
+            margin-top: 20px;
+        }
+        #btn-no {
+            position: absolute;
+            background-color: #adb5bd;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.1s ease;
+        }
+        #btn-no:hover { background-color: #6c757d; }
+
+        /* Success Page Graphic */
+        .heart-bounce {
+            font-size: 5rem;
+            animation: bounce 0.6s infinite alternate;
+            margin-bottom: 20px;
+        }
+        @keyframes bounce {
+            from { transform: scale(1); }
+            to { transform: scale(1.15); }
+        }
+
+        /* PHOTO GRID SYSTEM */
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 25px;
+            width: 100%;
+        }
+        .photo-card {
+            background: white;
+            padding: 8px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transform: rotate(var(--rotation));
+            transition: transform 0.3s ease;
+            cursor: pointer; /* Indikasyon na pwedeng i-click */
+        }
+        .photo-card:hover {
+            transform: scale(1.05) rotate(0deg);
+            z-index: 5;
+        }
+        .photo-card img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            background-color: #f0f0f0;
+        }
+        .photo-card .tape {
+            position: absolute;
+            top: -10px;
+            left: 30%;
+            width: 40%;
+            height: 18px;
+            background-color: rgba(255, 255, 255, 0.6);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+            transform: rotate(-3deg);
+            z-index: 2;
+        }
+        .photo-caption {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-top: 8px;
+            color: var(--text-color);
+        }
+
+        /* LIGHTBOX/ZOOM MODAL EFFECT */
+        .photo-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(66, 2, 14, 0.85); /* Dark shade background */
+            backdrop-filter: blur(5px);
+            z-index: 999;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .photo-modal.show {
+            display: flex;
+            opacity: 1;
+        }
+        .modal-content {
+            background: white;
+            padding: 12px 12px 20px 12px;
+            border-radius: 16px;
+            max-width: 90%;
+            max-height: 80vh;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            transform: scale(0.7);
+            transition: transform 0.3s ease;
+        }
+        .photo-modal.show .modal-content {
+            transform: scale(1);
+        }
+        .modal-content img {
+            max-width: 100%;
+            max-height: 60vh;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+        .modal-caption {
+            margin-top: 15px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--text-color);
+            padding: 0 10px;
+        }
+        .modal-close-hint {
+            font-size: 0.8rem;
+            color: #9c6670;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-bg" id="ambient-hearts"></div>
+
+    <div id="screen-scratch" class="screen active">
+        <h1>Bossiiiiiing</h1>
+        <p>May ginawa akong special para sayo. Scratch mo muna tong card sa baba para ma-unlock XD ✨</p>
+        <div id="scratch-container">
+            <div class="scratch-reveal-text">
+                💌<br>You unlocked my heart!<br>Ready ka na ba sa isang quick trip down memory lane?
+            </div>
+            <canvas id="scratch-canvas" width="300" height="300"></canvas>
+        </div>
+        <button id="next-to-timeline" class="btn" style="display:none;">Let's Go! ➔</button>
+    </div>
+
+    <div id="screen-timeline" class="screen">
+        <h1>Our Journey So Far</h1>
+        <p>Kapag naaalala ko kung paano tayo nagsimula, hindi ko mapigilang mapangiti.</p>
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-date">The Day We Met</div>
+                <div>Grateful talaga ako sa universe kasi pinagtagpo tayo. Ang swerte ko nung araw na 'to. 
+                    Kahit una palang may boyfriend kana. Ayun gang sulyap sulyap lang muna HAHAHAHA!!!.</div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-date">First Gala Together</div>
+                <div>Siyempre nung nag freedive tayo sa Batangas. 
+                        First time ko mag freedive at maka layo-layo sa pangpang kasi nga hindi talaga ako marunong lumangoy.
+                        Salamat sa napakagandang experience. </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-date">Every Day Since</div>
+                <div>Kahit simpleng asaran o random chats lang, basta ikaw ang kausap ko, kumpleto na ang araw ko.</div>
+            </div>
+        </div>
+        <button class="btn" onclick="nextScreen('screen-timeline', 'screen-reasons')">May secret ako sa'yo... 🤫</button>
+    </div>
+
+    <div id="screen-reasons" class="screen">
+        <h1>Reasons Why I Love You</h1>
+        <p>Sobrang daming dahilan, pero eto ang ilan sa mga pinakapaborito ko...</p>
+        
+        <div class="scrapbook-layer-container">
+            <div class="letter-card">
+                <div style="position: absolute; top: -12px; width: 90px; height: 20px; background: rgba(255, 179, 193, 0.5); transform: rotate(-3deg);"></div>
+                <p id="reason-text">Click mo lang yung button sa baba para mabasa mo.</p>
+                <div id="reason-count"></div>
+            </div>
+        </div>
+
+        <button id="btn-reason-next" class="btn" onclick="showNextReason()">Open Next Reason 🌸</button>
+    </div>
+
+    <div id="screen-confession" class="screen">
+        <h1>So, heto na talaga...</h1>
+        <p>Tanong ko lang, will you make me the happiest person alive and be mine? ❤️</p>
+        
+        <div class="btn-container">
+            <button id="btn-yes" class="btn" onclick="celebrate()">YES! 😍</button>
+            <button id="btn-no" class="btn">No</button>
+        </div>
+    </div>
+
+    <div id="screen-success" class="screen">
+        <div class="heart-bounce">💖</div>
+        <h1>YAY! BEST DECISION EVER!</h1>
+        <p>Official na tayo ha, wala nang bawiian! Makakapag I LOVE YOU na riiiin HAHAHAHAHA!!! 🥰</p>
+        
+        <div class="photo-grid">
+            <div class="photo-card" style="--rotation: -4deg; position: relative;" onclick="zoomPhoto('photo1.jpg', 'Date sa FINE DINNING MESA. Sarap ng laing dito!')">
+                <div class="tape"></div>
+                <img src="photo1.jpg" alt="Our Memory 1">
+                <div class="photo-caption">Date sa FINE DINNING MESA. Sarap ng laing dito!</div>
+            </div>
+            
+            <div class="photo-card" style="--rotation: 3deg; position: relative;" onclick="zoomPhoto('photo2.jpg', 'First Fireworks Date ❤️')">
+                <div class="tape"></div>
+                <img src="photo2.jpg" alt="Our Memory 2">
+                <div class="photo-caption">First Fireworks Date ❤️</div>
+            </div>
+            
+            <div class="photo-card" style="--rotation: -2deg; position: relative;" onclick="zoomPhoto('photo3.jpg', 'First Picture natin bossing 🤪')">
+                <div class="tape"></div>
+                <img src="photo3.jpg" alt="Our Memory 3">
+                <div class="photo-caption">First Picture natin bossing 🤪</div>
+            </div>
+            
+            <div class="photo-card" style="--rotation: 5deg; position: relative;" onclick="zoomPhoto('photo4.jpg', 'PyroMusical 2026')">
+                <div class="tape"></div>
+                <img src="photo4.jpg" alt="Our Memory 4">
+                <div class="photo-caption">❤️❤️❤️</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="photoLightbox" class="photo-modal" onclick="closeZoom()">
+        <div class="modal-content" onclick="event.stopPropagation()"> <img id="zoomedImage" src="" alt="Zoomed Memory">
+            <div id="modalCaption" class="modal-caption"></div>
+            <div class="modal-close-hint">(❤️)</div>
+        </div>
+    </div>
+
+    <script>
+        // --- AMBIENT BACKGROUND GENERATOR ---
+        function createAmbientHearts() {
+            const container = document.getElementById('ambient-hearts');
+            const heartSymbols = ['🌷', '😼', '✨', '😘'];
+            for (let i = 0; i < 15; i++) {
+                const heart = document.createElement('div');
+                heart.classList.add('ambient-heart');
+                heart.innerText = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDelay = Math.random() * 6 + 's';
+                heart.style.fontSize = (Math.random() * 1.5 + 1) + 'rem';
+                container.appendChild(heart);
+            }
+        }
+        createAmbientHearts();
+
+        // --- SCREEN CONTROL ---
+        function nextScreen(currentId, nextId) {
+            document.getElementById(currentId).classList.remove('active');
+            document.getElementById(nextId).classList.add('active');
+            
+            if(nextId === 'screen-reasons') {
+                showNextReason();
+            }
+        }
+
+        // --- SCREEN 1: SCRATCH CARD LOGIC ---
+        const canvas = document.getElementById('scratch-canvas');
+        const ctx = canvas.getContext('2d');
+        let isDrawing = false;
+        let clearedPixels = 0;
+
+        ctx.fillStyle = '#ffb3c1';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#590d22';
+        ctx.font = '18px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('Scratch mo rito gamit mouse', 150, 140);
+        ctx.fillText('o finger mo! ✨', 150, 170);
+
+        function scratch(e) {
+            if (!isDrawing) return;
+            const rect = canvas.getBoundingClientRect();
+            const x = (e.clientX || e.touches[0].clientX) - rect.left;
+            const y = (e.clientY || e.touches[0].clientY) - rect.top;
+
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.beginPath();
+            ctx.arc(x, y, 25, 0, Math.PI * 2);
+            ctx.fill();
+            checkScratchPercentage();
+        }
+
+        canvas.addEventListener('mousedown', () => isDrawing = true);
+        canvas.addEventListener('touchstart', () => isDrawing = true);
+        window.addEventListener('mouseup', () => isDrawing = false);
+        window.addEventListener('touchend', () => isDrawing = false);
+        canvas.addEventListener('mousemove', scratch);
+        canvas.addEventListener('touchmove', scratch);
+
+        function checkScratchPercentage() {
+            clearedPixels++;
+            if (clearedPixels > 60) {
+                document.getElementById('next-to-timeline').style.display = 'inline-block';
+            }
+        }
+
+        document.getElementById('next-to-timeline').addEventListener('click', () => {
+            nextScreen('screen-scratch', 'screen-timeline');
+        });
+
+        // --- SCREEN 3: REASONS WHY I LOVE YOU DATA ---
+        const reasons = [
+            "First of all sa mga ngiti at kakulitan mo. Nakakatuwa S O B R A. KALOG na KALOG. ^_^ ",
+            "Eto THE BEST. Pag trashtalk mo saakin kuhang kuha kona with name ko pa HAHAHAHAHA!!!",
+            "Yung tawa mo minsan mapanakit kasi may hampas HAHAHA!!!",
+            "May ibang side kapa pala. Sa Pag Inom Jusko may kulit ka palang tinatago kapag nalasing, Pagnapipikon nasagot na rin sa magulang (Tama naman yung point mo) Peace Bossiing HAHAHAHA.",
+            "Lastly...Kasi napaka-smart at independent mo. You constantly inspire me na maging better version ng sarili ko. Lalong lalo nasa pagkain ng gulay. At higit sa lahat? Yung makipag socialize"
+        ];
+        
+        let currentReasonIndex = -1;
+
+        function showNextReason() {
+            currentReasonIndex++;
+            const textEl = document.getElementById('reason-text');
+            const countEl = document.getElementById('reason-count');
+            const btnEl = document.getElementById('btn-reason-next');
+
+            if (currentReasonIndex < reasons.length) {
+                textEl.style.opacity = 0;
+                setTimeout(() => {
+                    textEl.innerText = `"${reasons[currentReasonIndex]}"`;
+                    countEl.innerText = `Reason ${currentReasonIndex + 1} of ${reasons.length}`;
+                    textEl.style.opacity = 1;
+                }, 200);
+
+                if (currentReasonIndex === reasons.length - 1) {
+                    btnEl.innerText = "May huling hirit pa ako... ➔";
+                }
+            } else {
+                nextScreen('screen-reasons', 'screen-confession');
+            }
+        }
+
+        // --- SCREEN 4: RUNAWAY "NO" BUTTON LOGIC ---
+        const noBtn = document.getElementById('btn-no');
+
+        function moveNoButton() {
+            const container = document.querySelector('.btn-container');
+            const containerRect = container.getBoundingClientRect();
+            
+            const maxX = containerRect.width - noBtn.offsetWidth;
+            const maxY = containerRect.height - noBtn.offsetHeight;
+
+            const randomX = Math.floor(Math.random() * maxX);
+            const randomY = Math.floor(Math.random() * maxY) - 20;
+
+            noBtn.style.left = randomX + 'px';
+            noBtn.style.top = randomY + 'px';
+        }
+
+        noBtn.addEventListener('mouseenter', moveNoButton);
+        noBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            moveNoButton();
+        });
+
+        // --- SCREEN 5: CELEBRATION (CONFETTI) ---
+        function celebrate() {
+            nextScreen('screen-confession', 'screen-success');
+            
+            var duration = 5 * 1000;
+            var end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 3,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#ff4d6d', '#ff758f', '#ffb3c1']
+                });
+                confetti({
+                    particleCount: 3,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#ff4d6d', '#ff758f', '#ffb3c1']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+
+        // --- PHOTO ZOOM LOGIC ---
+        function zoomPhoto(imgSrc, captionText) {
+            const lightbox = document.getElementById('photoLightbox');
+            const zoomedImg = document.getElementById('zoomedImage');
+            const modalCaption = document.getElementById('modalCaption');
+            
+            zoomedImg.src = imgSrc;
+            modalCaption.innerText = captionText;
+            
+            lightbox.classList.add('show');
+        }
+
+        function closeZoom() {
+            const lightbox = document.getElementById('photoLightbox');
+            lightbox.classList.remove('show');
+        }
+    </script>
+</body>
+</html>
